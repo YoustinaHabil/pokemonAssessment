@@ -1,0 +1,68 @@
+<div class="p-6 max-w-7xl mx-auto">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Pokémon</h1>
+      <p class="text-sm text-gray-500">
+        Showing {{ filteredList().length }} of {{ total() }} Pokémon
+      </p>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full sm:w-72">
+      <mat-label>Search by name or type</mat-label>
+      <input
+        matInput
+        [value]="searchTerm()"
+        (input)="onSearch($any($event.target).value)"
+        placeholder="search..."
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div *ngIf="loading()" class="flex justify-center items-center py-16">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <mat-card *ngIf="errorMessage() && !loading()" class="border-l-4 border-red-500 mb-6">
+    <mat-card-content>
+      <p class="text-red-700 font-medium">{{ errorMessage() }}</p>
+    </mat-card-content>
+  </mat-card>
+
+  <div
+    *ngIf="!loading() && !errorMessage() && filteredList().length === 0"
+    class="text-center py-16"
+  >
+    <mat-icon class="text-gray-300 text-6xl">catching_pokemon</mat-icon>
+    <p class="text-gray-500 mt-3">No Pokémon found</p>
+  </div>
+
+  <div *ngIf="!loading() && !errorMessage() && filteredList().length > 0" class="pokemon-grid">
+    <app-pokimon-card
+      *ngFor="let p of filteredList(); trackBy: trackById"
+      [pokemon]="p"
+    ></app-pokimon-card>
+  </div>
+
+  <div
+    *ngIf="!loading() && !errorMessage() && totalPages() > 1 && !searchTerm()"
+    class="flex items-center justify-center gap-4 mt-8"
+  >
+    <button
+      mat-stroked-button
+      [disabled]="!hasPrev()"
+      (click)="prevPage()"
+      aria-label="Previous page"
+    >
+      <mat-icon>chevron_left</mat-icon>
+      Prev
+    </button>
+
+    <span class="text-sm text-gray-600"> Page {{ currentPage() }} of {{ totalPages() }} </span>
+
+    <button mat-stroked-button [disabled]="!hasNext()" (click)="nextPage()" aria-label="Next page">
+      Next
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>
